@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LearnPath — Adaptive Learning Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050810;--surface:#0c1022;--card:#111827;--card2:#161d2e;--border:rgba(99,130,255,.12);--border2:rgba(99,130,255,.25);--accent:#6382ff;--accent2:#a78bfa;--accent3:#34d399;--warn:#fbbf24;--danger:#f87171;--text:#e2e8f8;--muted:#6b7fa8;--r:12px;--r-lg:18px;--r-xl:24px}
+body.light{--bg:#f0f2fb;--surface:#fff;--card:#fff;--card2:#f5f7ff;--border:rgba(99,130,255,.15);--border2:rgba(99,130,255,.3);--accent:#4361ee;--accent2:#7c3aed;--accent3:#059669;--warn:#d97706;--danger:#dc2626;--text:#0f172a;--muted:#64748b}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font-family:'Outfit',sans-serif;cursor:pointer;border:none;outline:none}
+input,select,textarea{font-family:'Outfit',sans-serif;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:var(--r);padding:11px 14px;width:100%;font-size:14px;transition:all .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,130,255,.15)}
+select option{background:var(--card)}
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:200;background:rgba(5,8,16,.85);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;height:62px;gap:6px}
+body.light nav{background:rgba(240,242,251,.9)}
+.nav-logo{font-size:19px;font-weight:800;letter-spacing:-.5px;margin-right:auto;display:flex;align-items:center;gap:8px;cursor:pointer}
+.nav-logo .logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;transition:transform .3s}
+.nav-logo:hover .logo-icon{transform:rotate(-8deg) scale(1.1)}
+.nav-logo span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:2px}
+.nav-link{padding:6px 13px;border-radius:8px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;background:none;border:none;transition:all .2s;position:relative}
+.nav-link::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:0;height:2px;background:var(--accent);border-radius:2px;transition:width .2s}
+.nav-link:hover{color:var(--text)}.nav-link.active{color:var(--accent)}.nav-link.active::after{width:60%}
+.nav-actions{display:flex;gap:7px;margin-left:10px;align-items:center}
+#nav-auth{display:none}#nav-auth.active{display:flex;align-items:center;gap:8px}
+.nav-user-chip{background:var(--card);border:1px solid var(--border);border-radius:100px;padding:5px 12px 5px 6px;display:flex;align-items:center;gap:8px;font-size:12px}
+.nav-avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+.theme-btn{width:34px;height:34px;border-radius:8px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;transition:all .2s}
+.theme-btn:hover{border-color:var(--border2);transform:scale(1.05)}
+.btn{padding:10px 20px;border-radius:var(--r);font-size:14px;font-weight:600;transition:all .25s;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:7px}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 16px rgba(99,130,255,.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(99,130,255,.5)}
+.btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--border)}.btn-ghost:hover{border-color:var(--border2);transform:translateY(-1px)}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{opacity:.85}
+.btn-success{background:var(--accent3);color:#fff}.btn-sm{padding:7px 14px;font-size:12.5px}
+.btn-warn{background:var(--warn);color:#fff}
+.hidden{display:none!important}
+
+/* PAGES */
+.page{display:none;position:relative;z-index:1}.page.active{display:block}
+main{max-width:1240px;margin:0 auto;padding:36px 24px 100px;position:relative;z-index:1}
+
+/* HERO */
+.hero{text-align:center;padding:80px 0 60px;position:relative}
+.hero-orb{position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(99,130,255,.07) 0%,transparent 70%);pointer-events:none}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(99,130,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(99,130,255,.04) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 60% at 50% 50%,black,transparent);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(99,130,255,.08);border:1px solid rgba(99,130,255,.2);color:var(--accent);padding:5px 14px;border-radius:100px;font-size:11.5px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;margin-bottom:24px;animation:fadeUp .6s ease both}
+.hero h1{font-size:clamp(36px,6vw,76px);font-weight:900;line-height:1.05;letter-spacing:-2.5px;margin-bottom:20px;animation:fadeUp .6s .1s ease both}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 60%,var(--accent3) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:17px;color:var(--muted);max-width:500px;margin:0 auto 40px;animation:fadeUp .6s .2s ease both}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;animation:fadeUp .6s .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:48px 0}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-xl);padding:24px 18px;text-align:center;transition:all .3s;cursor:default;position:relative;overflow:hidden}
+.stat-card:hover{transform:translateY(-5px) rotateX(2deg);border-color:var(--border2);box-shadow:0 20px 40px rgba(0,0,0,.3),0 0 30px rgba(99,130,255,.1)}
+.stat-num{font-size:38px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.stat-label{color:var(--muted);font-size:12px;margin-top:6px;font-weight:500}
+.stat-icon{font-size:20px;margin-bottom:8px}
+
+/* SECTION */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;gap:16px;flex-wrap:wrap}
+.section-title{font-size:24px;font-weight:800;letter-spacing:-.5px}.section-title span{color:var(--accent)}
+
+/* FILTER */
+.filter-pills{display:flex;gap:7px;flex-wrap:wrap}
+.filter-btn{padding:6px 15px;border-radius:100px;font-size:12.5px;font-weight:600;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;transition:all .2s;font-family:'Outfit',sans-serif}
+.filter-btn:hover,.filter-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 4px 12px rgba(99,130,255,.3)}
+
+/* CARDS */
+.courses-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:18px}
+.course-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-xl);padding:24px;transition:all .35s;cursor:pointer;position:relative;overflow:hidden}
+.course-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2),var(--accent3));opacity:0;transition:opacity .3s}
+.course-card:hover{transform:translateY(-5px);border-color:var(--border2);box-shadow:0 20px 50px rgba(0,0,0,.35),0 0 30px rgba(99,130,255,.08)}
+.course-card:hover::before{opacity:1}
+.course-icon-wrap{width:50px;height:50px;border-radius:14px;background:linear-gradient(135deg,rgba(99,130,255,.12),rgba(167,139,250,.08));display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:12px;border:1px solid var(--border)}
+.course-title{font-size:16px;font-weight:700;margin-bottom:7px;letter-spacing:-.2px}
+.course-desc{color:var(--muted);font-size:12.5px;line-height:1.55;margin-bottom:16px}
+.course-footer{display:flex;align-items:center;justify-content:space-between}
+.course-hours{color:var(--muted);font-size:12px}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase}
+.badge-basic{background:rgba(52,211,153,.1);color:var(--accent3);border:1px solid rgba(52,211,153,.2)}
+.badge-inter{background:rgba(251,191,36,.1);color:var(--warn);border:1px solid rgba(251,191,36,.2)}
+.badge-advanced{background:rgba(167,139,250,.1);color:var(--accent2);border:1px solid rgba(167,139,250,.2)}
+.badge-admin{background:rgba(248,113,113,.1);color:var(--danger);border:1px solid rgba(248,113,113,.2)}
+.chip{background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:500}
+.score-badge{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;font-weight:800;font-size:13px;font-family:'Space Mono',monospace}
+.score-high{background:rgba(52,211,153,.1);color:var(--accent3)}.score-mid{background:rgba(251,191,36,.1);color:var(--warn)}.score-low{background:rgba(248,113,113,.1);color:var(--danger)}
+
+/* PROGRESS */
+.progress-row{margin-bottom:12px}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;color:var(--muted)}
+.progress-track{height:6px;background:var(--surface);border-radius:100px;overflow:hidden}
+.progress-fill{height:100%;border-radius:100px;transition:width .8s cubic-bezier(.4,0,.2,1);background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.progress-fill.green{background:linear-gradient(90deg,#34d399,#10b981)}.progress-fill.warn{background:linear-gradient(90deg,#fbbf24,#f59e0b)}.progress-fill.red{background:linear-gradient(90deg,#f87171,#ef4444)}
+
+/* LEADERBOARD */
+.lb-table{width:100%;border-collapse:separate;border-spacing:0 7px}
+.lb-table thead th{color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding:0 12px 4px}
+.lb-table tbody tr{background:var(--card);border-radius:var(--r);transition:all .2s}
+.lb-table tbody tr:hover{background:var(--card2);transform:translateX(4px)}
+.lb-table tbody td{padding:13px 12px;font-size:14px}
+.lb-table tbody td:first-child{border-radius:var(--r) 0 0 var(--r)}.lb-table tbody td:last-child{border-radius:0 var(--r) var(--r) 0}
+.rank-badge{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;background:var(--surface);color:var(--muted)}
+.rank-1{background:linear-gradient(135deg,#ffd700,#ffa500);color:#fff;box-shadow:0 4px 12px rgba(255,165,0,.4)}
+.rank-2{background:linear-gradient(135deg,#c0c0c0,#a8a8a8);color:#fff}
+.rank-3{background:linear-gradient(135deg,#cd7f32,#b8662b);color:#fff}
+.streak-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.2);color:var(--warn);padding:3px 9px;border-radius:100px;font-size:12px;font-weight:700}
+
+/* FORMS */
+.form-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-xl);padding:26px;margin-bottom:20px}
+.form-group{margin-bottom:16px}.form-label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* QUIZ */
+.quiz-step{display:none}.quiz-step.active{display:block}
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:10px}
+.quiz-badge{background:linear-gradient(135deg,rgba(99,130,255,.15),rgba(167,139,250,.1));border:1px solid var(--border2);color:var(--accent);padding:6px 14px;border-radius:100px;font-size:12.5px;font-weight:600}
+.quiz-timer{font-family:'Space Mono',monospace;font-size:17px;font-weight:700;color:var(--danger);background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);padding:6px 14px;border-radius:100px;transition:all .3s}
+.quiz-timer.safe{color:var(--accent3);background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.2)}
+.quiz-question{font-size:19px;font-weight:700;line-height:1.4;margin-bottom:24px}
+.quiz-options{display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+.quiz-option{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:14px 18px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .2s;font-size:14px;font-weight:500}
+.quiz-option:hover{border-color:var(--border2);background:var(--card2);transform:translateX(3px)}
+.quiz-option.selected{border-color:var(--accent);background:rgba(99,130,255,.08);color:var(--accent)}
+.quiz-option.correct{border-color:var(--accent3);background:rgba(52,211,153,.08);color:var(--accent3)}
+.quiz-option.wrong{border-color:var(--danger);background:rgba(248,113,113,.08);color:var(--danger)}
+.opt-label{width:28px;height:28px;border-radius:7px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0}
+.quiz-option.selected .opt-label{background:var(--accent);color:#fff;border-color:var(--accent)}
+.quiz-option.correct .opt-label{background:var(--accent3);color:#fff;border-color:var(--accent3)}
+.quiz-option.wrong .opt-label{background:var(--danger);color:#fff;border-color:var(--danger)}
+.quiz-progress-bar{height:4px;background:var(--surface);border-radius:100px;margin-bottom:20px;overflow:hidden}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:100px;transition:width .3s}
+
+/* SCORE CIRCLE */
+.score-circle-wrap{text-align:center;padding:24px 0}
+.score-circle{width:110px;height:110px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface) 0);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;position:relative;box-shadow:0 0 30px rgba(99,130,255,.2)}
+.score-circle::before{content:'';position:absolute;width:82px;height:82px;background:var(--card);border-radius:50%}
+.score-circle span{position:relative;z-index:1;font-size:26px;font-weight:900;font-family:'Space Mono',monospace}
+
+/* PROFILE */
+.profile-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r-xl);padding:26px;margin-bottom:20px}
+.profile-header{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.avatar-lg{width:58px;height:58px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#fff;box-shadow:0 8px 20px rgba(99,130,255,.3);flex-shrink:0}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center}
+.kpi-val{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;color:var(--accent)}.kpi-key{color:var(--muted);font-size:11px;margin-top:4px;text-transform:uppercase;letter-spacing:.4px}
+.xp-bar-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.xp-fill{height:7px;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:100px;transition:width 1s}
+
+/* TABLES */
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th{color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding:10px 10px;border-bottom:1px solid var(--border);text-align:left}
+.data-table td{padding:11px 10px;border-bottom:1px solid rgba(99,130,255,.05);vertical-align:middle}
+.data-table tbody tr:hover{background:var(--card2)}
+.results-table{width:100%;border-collapse:collapse;font-size:13px}
+.results-table th{color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--border);text-align:left}
+.results-table td{padding:10px;border-bottom:1px solid rgba(99,130,255,.05)}
+
+/* TABS */
+.tabs{display:flex;gap:3px;margin-bottom:22px;border-bottom:1px solid var(--border)}
+.tab-btn{padding:10px 16px;border-radius:8px 8px 0 0;font-size:13px;font-weight:600;color:var(--muted);background:none;border:none;cursor:pointer;transition:all .2s;font-family:'Outfit',sans-serif;border-bottom:2px solid transparent;position:relative;bottom:-1px}
+.tab-btn:hover{color:var(--text)}.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-content{display:none}.tab-content.active{display:block}
+
+/* ALERTS */
+.alert{padding:11px 14px;border-radius:var(--r);font-size:13px;margin-bottom:14px}
+.alert-error{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);color:var(--danger)}
+.alert-info{background:rgba(99,130,255,.08);border:1px solid rgba(99,130,255,.2);color:var(--accent)}
+.alert-success{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.2);color:var(--accent3)}
+.alert-warn{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.2);color:var(--warn)}
+
+/* LOADING */
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px;gap:12px;color:var(--muted)}
+.loading-spin{width:32px;height:32px;border:3px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:56px 20px;color:var(--muted)}.empty-icon{font-size:44px;margin-bottom:10px}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border2);border-radius:var(--r-xl);padding:32px;width:100%;max-width:480px;position:relative;animation:modalIn .3s cubic-bezier(.34,1.56,.64,1);max-height:90vh;overflow-y:auto}
+.modal-wide{max-width:700px}
+@keyframes modalIn{from{opacity:0;transform:scale(.9) translateY(-20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-close{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:7px;background:var(--surface);color:var(--muted);font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--border);transition:all .2s;line-height:1}
+.modal-close:hover{background:var(--card2);color:var(--text)}
+.modal h2{font-size:20px;font-weight:800;margin-bottom:5px}.modal p{color:var(--muted);font-size:13.5px;margin-bottom:20px}
+
+/* TOAST */
+#toast-container{position:fixed;bottom:22px;right:22px;z-index:2000;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--card);border:1px solid var(--border2);border-radius:var(--r-lg);padding:12px 16px;display:flex;align-items:flex-start;gap:10px;max-width:320px;animation:toastIn .3s cubic-bezier(.34,1.56,.64,1);box-shadow:0 8px 30px rgba(0,0,0,.3)}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+.toast-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.toast-title{font-weight:700;font-size:13px;margin-bottom:1px}.toast-body{font-size:12px;color:var(--muted)}
+.toast.success{border-color:rgba(52,211,153,.3)}.toast.error{border-color:rgba(248,113,113,.3)}.toast.warn{border-color:rgba(251,191,36,.3)}
+
+/* REVIEW */
+.review-item{padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:8px}
+.review-q{font-weight:600;font-size:13px;margin-bottom:7px}
+.review-correct{color:var(--accent3);font-size:12.5px}.review-wrong{color:var(--danger);font-size:12.5px}.review-hint{color:var(--muted);font-size:12px;margin-top:2px;padding-left:16px}
+
+/* ADMIN PANEL */
+.admin-header{background:linear-gradient(135deg,rgba(248,113,113,.1),rgba(167,139,250,.08));border:1px solid rgba(248,113,113,.2);border-radius:var(--r-xl);padding:20px 24px;margin-bottom:24px;display:flex;align-items:center;gap:14px}
+.admin-crown{font-size:28px}
+.admin-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.2);color:var(--danger);padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700}
+
+/* COURSE DETAIL */
+.course-detail-header{background:var(--card);border:1px solid var(--border);border-radius:var(--r-xl);padding:32px;margin-bottom:22px}
+.course-detail-title{font-size:28px;font-weight:900;letter-spacing:-.8px;margin-bottom:10px}
+.material-item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:8px;transition:all .2s}
+.material-item:hover{border-color:var(--border2);transform:translateX(3px)}
+.mat-icon{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,rgba(99,130,255,.12),rgba(167,139,250,.08));display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+
+/* SEARCH */
+.search-bar{display:flex;gap:10px;margin-bottom:22px;align-items:center;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:200px}
+.search-input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px 10px 36px;font-size:14px;color:var(--text)}
+.search-input:focus{outline:none;border-color:var(--accent)}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none}
+
+/* MISC */
+.flex-between{display:flex;align-items:center;justify-content:space-between}
+.mt-3{margin-top:12px}.mt-4{margin-top:16px}.mt-6{margin-top:24px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.divider{height:1px;background:var(--border);margin:20px 0}
+.back-btn{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;margin-bottom:22px;cursor:pointer;background:none;border:none;font-family:'Outfit',sans-serif;transition:color .2s}
+.back-btn:hover{color:var(--text)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:100px;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--card)}
+.tag{background:var(--surface);border:1px solid var(--border);color:var(--muted);padding:2px 8px;border-radius:6px;font-size:11px}
+.text-accent{color:var(--accent)}.text-muted{color:var(--muted)}.text-sm{font-size:12.5px}.font-mono{font-family:'Space Mono',monospace}
+@media(max-width:640px){.form-row,.grid-2,.grid-3{grid-template-columns:1fr}.nav-links{display:none}.kpi-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">
+    <div class="logo-icon">🧠</div>
+    <span>LearnPath</span>
+  </div>
+  <div class="nav-links" id="student-nav">
+    <button class="nav-link active" onclick="showPage('home')">Home</button>
+    <button class="nav-link" onclick="showPage('courses')">Courses</button>
+    <button class="nav-link" onclick="showPage('leaderboard')">Leaderboard</button>
+    <button class="nav-link" onclick="showPage('assessment')">Assessments</button>
+    <button class="nav-link" onclick="showPage('dashboard')">Dashboard</button>
+  </div>
+  <div class="nav-links hidden" id="admin-nav">
+    <button class="nav-link" onclick="showPage('admin-dashboard')">Dashboard</button>
+    <button class="nav-link" onclick="showPage('admin-students')">Students</button>
+    <button class="nav-link" onclick="showPage('admin-courses')">Courses</button>
+    <button class="nav-link" onclick="showPage('admin-questions')">Questions</button>
+    <button class="nav-link" onclick="showPage('admin-analytics')">Analytics</button>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-btn" onclick="toggleTheme()">🌙</button>
+    <div id="nav-unauth" style="display:flex;gap:7px">
+      <button class="btn btn-ghost btn-sm" onclick="openModal('modal-login')">Login</button>
+      <button class="btn btn-primary btn-sm" onclick="openModal('modal-register')">Sign Up</button>
+      <button class="btn btn-sm" style="background:rgba(248,113,113,.1);color:var(--danger);border:1px solid rgba(248,113,113,.2)" onclick="openModal('modal-admin-login')">Admin</button>
+    </div>
+    <div id="nav-auth" style="display:none;align-items:center;gap:8px">
+      <div class="nav-user-chip" id="nav-chip">
+        <div class="nav-avatar" id="nav-avatar-letter">U</div>
+        <div>
+          <div style="font-weight:700;font-size:12px" id="nav-user-name">User</div>
+          <div style="color:var(--muted);font-size:10.5px" id="nav-user-xp">0 XP</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ HOME ══════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <main>
+    <section class="hero">
+      <div class="hero-orb"></div><div class="hero-grid"></div>
+      <div class="hero-badge">✦ AI-Powered Adaptive Learning</div>
+      <h1>Learn Smarter,<br><em>Grow Faster</em></h1>
+      <p>Your personalized learning journey — assessments adapt to your level, courses evolve with your progress.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary" onclick="openModal('modal-register')">Start Learning Free →</button>
+        <button class="btn btn-ghost" onclick="showPage('courses')">Browse Courses</button>
+      </div>
+    </section>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-num" id="stat-students">—</div><div class="stat-label">Active Students</div></div>
+      <div class="stat-card"><div class="stat-icon">📚</div><div class="stat-num" id="stat-courses">—</div><div class="stat-label">Courses Available</div></div>
+      <div class="stat-card"><div class="stat-icon">📝</div><div class="stat-num" id="stat-assessments">—</div><div class="stat-label">Assessments</div></div>
+      <div class="stat-card"><div class="stat-icon">🏆</div><div class="stat-num" id="stat-results">—</div><div class="stat-label">Tests Completed</div></div>
+    </div>
+    <div class="section-header">
+      <h2 class="section-title">Featured <span>Courses</span></h2>
+      <button class="btn btn-ghost btn-sm" onclick="showPage('courses')">View All →</button>
+    </div>
+    <div class="courses-grid" id="home-courses"><div class="loading"><div class="loading-spin"></div></div></div>
+  </main>
+</div>
+
+<!-- ══ COURSES ════════════════════════════════ -->
+<div class="page" id="page-courses">
+  <main>
+    <div class="section-header" style="margin-top:8px">
+      <div><h1 class="section-title">All <span>Courses</span></h1><div class="text-muted text-sm mt-3" id="courses-count"></div></div>
+    </div>
+    <div class="search-bar">
+      <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" type="text" placeholder="Search courses…" oninput="searchCourses(this.value)"></div>
+      <div class="filter-pills">
+        <button class="filter-btn active" onclick="filterCourses('all',this)">All</button>
+        <button class="filter-btn" onclick="filterCourses('Basic',this)">Basic</button>
+        <button class="filter-btn" onclick="filterCourses('Intermediate',this)">Intermediate</button>
+        <button class="filter-btn" onclick="filterCourses('Advanced',this)">Advanced</button>
+      </div>
+    </div>
+    <div class="courses-grid" id="all-courses"><div class="loading"><div class="loading-spin"></div></div></div>
+  </main>
+</div>
+
+<!-- ══ COURSE DETAIL ══════════════════════════ -->
+<div class="page" id="page-course-detail">
+  <main>
+    <button class="back-btn" onclick="showPage('courses')">← Back to Courses</button>
+    <div id="course-detail-content"></div>
+  </main>
+</div>
+
+<!-- ══ LEADERBOARD ════════════════════════════ -->
+<div class="page" id="page-leaderboard">
+  <main>
+    <div class="section-header" style="margin-top:8px"><h1 class="section-title">🏆 <span>Leaderboard</span></h1></div>
+    <div class="form-card" id="leaderboard-content"><div class="loading"><div class="loading-spin"></div></div></div>
+  </main>
+</div>
+
+<!-- ══ ASSESSMENT ═════════════════════════════ -->
+<div class="page" id="page-assessment">
+  <main>
+    <div class="section-header" style="margin-top:8px"><h1 class="section-title">📝 <span>Assessments</span></h1></div>
+    <div id="assessment-login-prompt" style="display:none">
+      <div class="form-card" style="text-align:center;padding:48px">
+        <div style="font-size:44px;margin-bottom:10px">🔒</div>
+        <h3 style="font-size:19px;font-weight:800;margin-bottom:7px">Login Required</h3>
+        <p class="text-muted" style="margin-bottom:18px">Please login to take assessments and track your progress.</p>
+        <div style="display:flex;gap:10px;justify-content:center">
+          <button class="btn btn-primary" onclick="openModal('modal-login')">Login</button>
+          <button class="btn btn-ghost" onclick="openModal('modal-register')">Sign Up</button>
+        </div>
+      </div>
+    </div>
+    <div id="assessment-setup-form" style="display:none">
+      <div class="grid-2">
+        <div>
+          <div class="quiz-step active" id="quiz-step-1">
+            <div class="form-card">
+              <h2 style="font-size:19px;font-weight:800;margin-bottom:5px">Start Assessment</h2>
+              <p class="text-muted text-sm" style="margin-bottom:20px">Select a subject and test your knowledge.</p>
+              <div class="form-group"><label class="form-label">Logged in as</label><input type="text" id="sel-student-name" readonly style="background:var(--surface);cursor:default"></div>
+              <div class="form-group"><label class="form-label">Choose Assessment</label><select id="sel-assessment"><option value="">— Select Assessment —</option></select></div>
+              <div id="submit-alert"></div>
+              <button class="btn btn-primary" style="width:100%" onclick="startQuiz(event)">Begin Assessment →</button>
+            </div>
+          </div>
+          <div class="quiz-step" id="quiz-step-2">
+            <div class="form-card">
+              <div class="quiz-header">
+                <div class="quiz-badge" id="quiz-badge">Quiz</div>
+                <div class="text-muted text-sm" id="quiz-progress">Q 1 / 10</div>
+                <div class="quiz-timer safe" id="quiz-timer">10:00</div>
+              </div>
+              <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-prog-fill" style="width:10%"></div></div>
+              <div class="quiz-question" id="quiz-question"></div>
+              <div class="quiz-options" id="quiz-options"></div>
+              <div style="display:flex;justify-content:space-between">
+                <button class="btn btn-ghost btn-sm" id="btn-prev" onclick="prevQuestion()" style="visibility:hidden">← Prev</button>
+                <button class="btn btn-primary btn-sm" id="btn-next" onclick="nextQuestion()">Next →</button>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-step" id="quiz-step-3">
+            <div class="form-card">
+              <h2 style="font-size:19px;font-weight:800;margin-bottom:14px">Results 🎉</h2>
+              <div id="result-content"></div>
+              <div class="divider"></div>
+              <h3 style="font-weight:700;margin-bottom:12px;font-size:15px">Review Answers</h3>
+              <div id="quiz-review"></div>
+              <button class="btn btn-ghost btn-sm mt-4" onclick="resetQuiz()">Take Another →</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="form-card">
+            <h3 style="font-size:15px;font-weight:700;margin-bottom:14px">All Assessments</h3>
+            <div id="assessments-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ══ DASHBOARD ══════════════════════════════ -->
+<div class="page" id="page-dashboard">
+  <main>
+    <div class="section-header" style="margin-top:8px"><h1 class="section-title">📊 My <span>Dashboard</span></h1></div>
+    <div id="dashboard-login-prompt" style="display:none">
+      <div class="form-card" style="text-align:center;padding:48px">
+        <div style="font-size:44px;margin-bottom:10px">👤</div>
+        <h3 style="font-size:19px;font-weight:800;margin-bottom:7px">Your Learning Hub</h3>
+        <p class="text-muted" style="margin-bottom:18px">Login to view your personalized dashboard.</p>
+        <button class="btn btn-primary" onclick="openModal('modal-login')">Login to Continue</button>
+      </div>
+    </div>
+    <div id="dashboard-content" style="display:none"><div id="student-profile"><div class="loading"><div class="loading-spin"></div></div></div></div>
+  </main>
+</div>
+
+<!-- ══ ADMIN DASHBOARD ════════════════════════ -->
+<div class="page" id="page-admin-dashboard">
+  <main>
+    <div class="admin-header">
+      <div class="admin-crown">👑</div>
+      <div>
+        <div style="font-size:20px;font-weight:800;margin-bottom:3px">Admin Dashboard</div>
+        <div class="text-muted text-sm" id="admin-welcome-msg">Welcome back</div>
+      </div>
+      <div style="margin-left:auto"><div class="admin-badge">⚡ Super Admin</div></div>
+    </div>
+    <div id="admin-dash-stats" class="stats-row" style="margin-top:0"></div>
+    <div class="grid-2 mt-4">
+      <div class="form-card">
+        <h3 style="font-weight:700;margin-bottom:14px">📈 Level Distribution</h3>
+        <div id="admin-dist-bars"></div>
+      </div>
+      <div class="form-card">
+        <h3 style="font-weight:700;margin-bottom:14px">⚠️ Needs Attention</h3>
+        <div id="admin-weak-list"></div>
+      </div>
+    </div>
+    <div class="form-card mt-4">
+      <h3 style="font-weight:700;margin-bottom:14px">🏆 Top Performing Courses</h3>
+      <div id="admin-top-courses"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ══ ADMIN STUDENTS ═════════════════════════ -->
+<div class="page" id="page-admin-students">
+  <main>
+    <div class="section-header" style="margin-top:8px">
+      <h1 class="section-title">👥 <span>Students</span></h1>
+      <div class="text-muted text-sm" id="admin-students-count"></div>
+    </div>
+    <div class="form-card">
+      <div class="search-bar" style="margin-bottom:16px">
+        <div class="search-wrap"><span class="search-icon">🔍</span><input class="search-input" type="text" placeholder="Search students…" oninput="filterAdminStudents(this.value)"></div>
+      </div>
+      <div id="admin-students-table"><div class="loading"><div class="loading-spin"></div></div></div>
+    </div>
+  </main>
+</div>
+
+<!-- ══ ADMIN COURSES ══════════════════════════ -->
+<div class="page" id="page-admin-courses">
+  <main>
+    <div class="section-header" style="margin-top:8px">
+      <h1 class="section-title">📚 <span>Courses</span></h1>
+      <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-course')">+ Add Course</button>
+    </div>
+    <div class="form-card" id="admin-courses-table"><div class="loading"><div class="loading-spin"></div></div></div>
+  </main>
+</div>
+
+<!-- ══ ADMIN QUESTIONS ════════════════════════ -->
+<div class="page" id="page-admin-questions">
+  <main>
+    <div class="section-header" style="margin-top:8px">
+      <h1 class="section-title">❓ <span>Questions</span></h1>
+      <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-question')">+ Add Question</button>
+    </div>
+    <div class="form-card" style="margin-bottom:16px">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Filter by Assessment</label>
+        <select id="filter-assessment-sel" onchange="loadAdminQuestions(this.value)"><option value="">— All Assessments —</option></select>
+      </div>
+    </div>
+    <div class="form-card" id="admin-questions-table"><div class="loading"><div class="loading-spin"></div></div></div>
+  </main>
+</div>
+
+<!-- ══ ADMIN ANALYTICS ════════════════════════ -->
+<div class="page" id="page-admin-analytics">
+  <main>
+    <div class="section-header" style="margin-top:8px"><h1 class="section-title">📊 <span>Analytics</span></h1></div>
+    <div id="admin-analytics-content"><div class="loading"><div class="loading-spin"></div></div></div>
+  </main>
+</div>
+
+<!-- ══ MODALS ═════════════════════════════════ -->
+<!-- Login -->
+<div class="modal-overlay" id="modal-login">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-login')">×</button>
+    <h2>Welcome back 👋</h2><p>Enter your credentials to continue.</p>
+    <div class="form-group"><label class="form-label">Email</label><input type="email" id="log-email" placeholder="you@example.com"></div>
+    <div class="form-group"><label class="form-label">Password</label><input type="password" id="log-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')loginStudent()"></div>
+    <div id="login-alert"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:4px" onclick="loginStudent()">Login →</button>
+    <p style="text-align:center;margin-top:14px;font-size:13px;color:var(--muted)">No account? <a style="color:var(--accent);cursor:pointer;font-weight:600" onclick="closeModal('modal-login');openModal('modal-register')">Sign Up</a></p>
+  </div>
+</div>
+
+<!-- Register -->
+<div class="modal-overlay" id="modal-register">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-register')">×</button>
+    <h2>Create account ✨</h2><p>Start your adaptive learning journey today.</p>
+    <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="reg-name" placeholder="Your Name"></div>
+    <div class="form-group"><label class="form-label">Email</label><input type="email" id="reg-email" placeholder="you@example.com"></div>
+    <div class="form-group"><label class="form-label">Password</label><input type="password" id="reg-password" placeholder="Min. 6 characters" onkeydown="if(event.key==='Enter')registerStudent()"></div>
+    <div id="register-alert"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:4px" onclick="registerStudent()">Create Account →</button>
+    <p style="text-align:center;margin-top:14px;font-size:13px;color:var(--muted)">Have account? <a style="color:var(--accent);cursor:pointer;font-weight:600" onclick="closeModal('modal-register');openModal('modal-login')">Login</a></p>
+  </div>
+</div>
+
+<!-- Admin Login -->
+<div class="modal-overlay" id="modal-admin-login">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-admin-login')">×</button>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+      <div style="font-size:28px">👑</div>
+      <div><h2 style="margin-bottom:2px">Admin Login</h2><p style="margin:0">Access the admin control panel.</p></div>
+    </div>
+    <div class="alert alert-warn" style="margin-bottom:16px">🔒 Restricted access — admin credentials only.</div>
+    <div class="form-group"><label class="form-label">Admin Email</label><input type="email" id="adm-email" placeholder="admin@learnpath.com"></div>
+    <div class="form-group"><label class="form-label">Password</label><input type="password" id="adm-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')loginAdmin()"></div>
+    <div id="admin-login-alert"></div>
+    <button class="btn btn-sm" style="width:100%;margin-top:4px;background:linear-gradient(135deg,#f87171,#ef4444);color:#fff" onclick="loginAdmin()">Login as Admin →</button>
+  </div>
+</div>
+
+<!-- Add Course Modal -->
+<div class="modal-overlay" id="modal-add-course">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-add-course')">×</button>
+    <h2>Add New Course</h2><p>Create a new course and its assessment will be auto-generated.</p>
+    <div class="form-group"><label class="form-label">Title</label><input type="text" id="new-course-title" placeholder="e.g. Vue.js Fundamentals"></div>
+    <div class="form-group"><label class="form-label">Description</label><textarea id="new-course-desc" rows="3" placeholder="What will students learn?"></textarea></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Category</label><input type="text" id="new-course-cat" placeholder="e.g. Web Dev"></div>
+      <div class="form-group"><label class="form-label">Level</label>
+        <select id="new-course-level"><option value="Basic">Basic</option><option value="Intermediate">Intermediate</option><option value="Advanced">Advanced</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Duration (hours)</label><input type="number" id="new-course-hours" placeholder="4" min="1" max="100"></div>
+      <div class="form-group"><label class="form-label">Icon (emoji)</label><input type="text" id="new-course-icon" placeholder="📚" maxlength="4"></div>
+    </div>
+    <div id="add-course-alert"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="addCourse()">Create Course →</button>
+  </div>
+</div>
+
+<!-- Add Question Modal -->
+<div class="modal-overlay" id="modal-add-question">
+  <div class="modal modal-wide">
+    <button class="modal-close" onclick="closeModal('modal-add-question')">×</button>
+    <h2>Add Question</h2><p>Add a new multiple-choice question to an assessment.</p>
+    <div class="form-group"><label class="form-label">Assessment</label>
+      <select id="new-q-assessment"><option value="">— Select Assessment —</option></select>
+    </div>
+    <div class="form-group"><label class="form-label">Question Text</label><textarea id="new-q-text" rows="3" placeholder="Enter your question here…"></textarea></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Option A</label><input type="text" id="new-q-a" placeholder="Option A"></div>
+      <div class="form-group"><label class="form-label">Option B</label><input type="text" id="new-q-b" placeholder="Option B"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Option C</label><input type="text" id="new-q-c" placeholder="Option C"></div>
+      <div class="form-group"><label class="form-label">Option D</label><input type="text" id="new-q-d" placeholder="Option D"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Correct Answer</label>
+      <select id="new-q-correct"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+    </div>
+    <div id="add-question-alert"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="addQuestion()">Add Question →</button>
+  </div>
+</div>
+
+<!-- Content Modal -->
+<div class="modal-overlay" id="modal-content">
+  <div class="modal modal-wide">
+    <button class="modal-close" onclick="closeModal('modal-content')">×</button>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px">
+      <div id="content-icon" class="mat-icon" style="width:44px;height:44px;font-size:20px;border-radius:10px"></div>
+      <div><h2 id="content-title" style="font-size:18px;margin-bottom:1px"></h2><div id="content-meta" style="color:var(--accent);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px"></div></div>
+    </div>
+    <div id="content-body" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;min-height:200px"></div>
+    <div style="margin-top:18px;display:flex;justify-content:flex-end"><button class="btn btn-primary" onclick="closeModal('modal-content')">Mark Complete ✓</button></div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+// ── 3D PARTICLE BACKGROUND ────────────────────
+(()=>{
+  const canvas=document.getElementById('bg-canvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,nodes=[];
+  const isLight=()=>document.body.classList.contains('light');
+  function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+  function init(){nodes=[];const n=Math.floor(W*H/16000);for(let i=0;i<n;i++)nodes.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,r:Math.random()*1.8+.8,p:Math.random()*Math.PI*2});}
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const nc=isLight()?'rgba(67,97,238,':'rgba(99,130,255,';
+    nodes.forEach(n=>{n.x+=n.vx;n.y+=n.vy;n.p+=.011;if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1;
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fillStyle=nc+(0.25+Math.sin(n.p)*.12)+')';ctx.fill();});
+    for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+      const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<110){ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.strokeStyle=nc+(1-d/110)*.1+')';ctx.lineWidth=1;ctx.stroke();}}
+    requestAnimationFrame(draw);}
+  window.addEventListener('resize',()=>{resize();init();});resize();init();draw();
+})();
+
+// 3D tilt
+document.addEventListener('mousemove',e=>{
+  document.querySelectorAll('.course-card,.stat-card').forEach(c=>{
+    const r=c.getBoundingClientRect();
+    const dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2);
+    if(Math.sqrt(dx*dx+dy*dy)<1.4)c.style.transform=`perspective(800px) rotateX(${-dy*4}deg) rotateY(${dx*4}deg) translateY(-3px)`;
+  });
+});
+document.addEventListener('mouseleave',()=>{document.querySelectorAll('.course-card,.stat-card').forEach(c=>c.style.transform='');});
+
+// ── CONFIG & STATE ────────────────────────────
+const API='http://localhost:3001/api';
+let allCourses=[],allAssessments=[],loggedInUser=null,loggedInAdmin=null;
+let coursesFilter='all',coursesSearch='',timerInterval=null,timeLeft=600;
+let quizQuestions=[],quizAnswers={},qIdx=0,currentAssessmentId=null;
+let adminStudentsCache=[],adminCoursesCache=[];
+
+// ── THEME ─────────────────────────────────────
+function toggleTheme(){const l=document.body.classList.toggle('light');document.querySelector('.theme-btn').textContent=l?'🌙':'☀️';localStorage.setItem('lp-theme',l?'light':'dark');}
+if(localStorage.getItem('lp-theme')==='light'){document.body.classList.add('light');document.querySelector('.theme-btn').textContent='🌙';}
+
+// ── API HELPERS ───────────────────────────────
+async function apiFetch(path){const r=await fetch(API+path);if(!r.ok){const d=await r.json();throw new Error(d.error||'Request failed');}return r.json();}
+async function apiPost(path,body){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');return d;}
+async function apiDelete(path){const r=await fetch(API+path,{method:'DELETE'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');return d;}
+
+// ── TOAST ─────────────────────────────────────
+function toast(title,msg,type='info'){
+  const icons={info:'ℹ️',success:'✅',error:'❌',warn:'⚠️'};
+  const el=document.createElement('div');el.className=`toast ${type}`;
+  el.innerHTML=`<span class="toast-icon">${icons[type]||'ℹ️'}</span><div><div class="toast-title">${title}</div><div class="toast-body">${msg}</div></div>`;
+  document.getElementById('toast-container').prepend(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(40px)';el.style.transition='all .3s';},3500);
+  setTimeout(()=>el.remove(),4000);}
+
+// ── MODAL ─────────────────────────────────────
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+// ── HELPERS ───────────────────────────────────
+function levelBadge(l){const c=l==='Basic'?'badge-basic':l==='Intermediate'?'badge-inter':'badge-advanced';return `<span class="badge ${c}">${l}</span>`;}
+function scoreBadge(s){const c=s>=75?'score-high':s>=40?'score-mid':'score-low';return `<span class="score-badge ${c}">${s}</span>`;}
+function pColor(s){return s>=75?'green':s>=40?'warn':'red';}
+function animCounter(id,target){const el=document.getElementById(id);if(!el)return;let st=null;const d=1200;function step(ts){if(!st)st=ts;const p=Math.min((ts-st)/d,1);el.textContent=Math.round(p*target);if(p<1)requestAnimationFrame(step);}requestAnimationFrame(step);}
+
+// ── PAGE NAV ──────────────────────────────────
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  const pg=document.getElementById('page-'+name);
+  if(!pg){toast('Not Found','Page not found','error');return;}
+  pg.classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l=>{if(l.textContent.trim().toLowerCase().replace(/\s+/g,'-').includes(name.replace('admin-','').replace('-',' ')))l.classList.add('active');});
+  window.scrollTo({top:0,behavior:'smooth'});
+  const loaders={home:loadHome,courses:loadCourses,leaderboard:loadLeaderboard,assessment:loadAssessmentPage,dashboard:loadDashboard,'admin-dashboard':loadAdminDashboard,'admin-students':loadAdminStudents,'admin-courses':loadAdminCourses,'admin-questions':()=>loadAdminQuestions(),'admin-analytics':loadAdminAnalytics};
+  if(loaders[name])loaders[name]();
+}
+
+// ── AUTH STATE ────────────────────────────────
+function updateNavAuth(){
+  const authEl=document.getElementById('nav-auth');
+  const unauthEl=document.getElementById('nav-unauth');
+  const sNav=document.getElementById('student-nav');
+  const aNav=document.getElementById('admin-nav');
+  if(loggedInAdmin){
+    unauthEl.style.display='none';authEl.style.display='flex';
+    document.getElementById('nav-avatar-letter').textContent='A';
+    document.getElementById('nav-user-name').textContent=loggedInAdmin.name;
+    document.getElementById('nav-user-xp').textContent='Admin Panel';
+    document.getElementById('nav-chip').style.background='rgba(248,113,113,.1)';
+    sNav.classList.add('hidden');aNav.classList.remove('hidden');
+  } else if(loggedInUser){
+    unauthEl.style.display='none';authEl.style.display='flex';
+    document.getElementById('nav-avatar-letter').textContent=loggedInUser.name[0].toUpperCase();
+    document.getElementById('nav-user-name').textContent=loggedInUser.name;
+    document.getElementById('nav-user-xp').textContent=`${loggedInUser.xp||0} XP · 🔥${loggedInUser.current_streak||0}`;
+    document.getElementById('nav-chip').style.background='';
+    sNav.classList.remove('hidden');aNav.classList.add('hidden');
+    // assessment page
+    const ap=document.getElementById('assessment-login-prompt'),af=document.getElementById('assessment-setup-form');
+    if(ap){ap.style.display='none';af.style.display='block';document.getElementById('sel-student-name').value=`${loggedInUser.name} (${loggedInUser.email})`;}
+    const dp=document.getElementById('dashboard-login-prompt'),dc=document.getElementById('dashboard-content');
+    if(dp){dp.style.display='none';dc.style.display='block';}
+  } else {
+    unauthEl.style.display='flex';authEl.style.display='none';
+    sNav.classList.remove('hidden');aNav.classList.add('hidden');
+    const ap=document.getElementById('assessment-login-prompt'),af=document.getElementById('assessment-setup-form');
+    if(ap){ap.style.display='block';af.style.display='none';}
+    const dp=document.getElementById('dashboard-login-prompt'),dc=document.getElementById('dashboard-content');
+    if(dp){dp.style.display='block';dc.style.display='none';}
+  }
+}
+
+function logout(){
+  loggedInUser=null;loggedInAdmin=null;
+  updateNavAuth();toast('Logged Out','Goodbye! Come back soon.','info');showPage('home');
+}
+
+// ── HOME ──────────────────────────────────────
+async function loadHome(){
+  try{
+    const [cD,sD,aD,pD]=await Promise.all([apiFetch('/courses'),apiFetch('/students'),apiFetch('/assessments'),apiFetch('/progress')]);
+    allCourses=cD.data||[];allAssessments=aD.data||[];
+    animCounter('stat-students',sD.data.length);
+    animCounter('stat-courses',allCourses.length);
+    animCounter('stat-assessments',allAssessments.length);
+    animCounter('stat-results',(pD.data.students||[]).reduce((s,st)=>s+(st.total_assessments||0),0));
+    renderCourseCards(allCourses.slice(0,6),'home-courses');
+  }catch(e){toast('Error',e.message,'error');}
+}
+
+// ── COURSE CARDS ─────────────────────────────
+function renderCourseCards(courses,containerId){
+  const el=document.getElementById(containerId);
+  if(!courses.length){el.innerHTML='<div class="empty"><div class="empty-icon">📭</div><h3>No courses found</h3></div>';return;}
+  el.innerHTML=courses.map(c=>`
+    <div class="course-card" onclick="openCourseDetail('${c.course_id||c._id}')">
+      <div class="course-icon-wrap">${c.icon||'📚'}</div>
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:9px">${levelBadge(c.level)}<span class="chip">${c.category||''}</span></div>
+      <div class="course-title">${c.title}</div>
+      <div class="course-desc">${c.description||'Explore this course to build your skills and earn XP.'}</div>
+      <div class="course-footer">
+        <span class="course-hours">⏱ ${c.duration_hours}h</span>
+        <span class="text-muted text-sm">⭐ ${c.avg_score>0?c.avg_score+'%':'New'}</span>
+      </div>
+    </div>`).join('');
+}
+
+// ── COURSES PAGE ──────────────────────────────
+async function loadCourses(){
+  try{if(!allCourses.length){const d=await apiFetch('/courses');allCourses=d.data||[];}
+    document.getElementById('courses-count').textContent=`${allCourses.length} courses available`;applyFilter();}
+  catch(e){document.getElementById('all-courses').innerHTML=`<div class="alert alert-error">⚠️ ${e.message}</div>`;}
+}
+function filterCourses(level,btn){coursesFilter=level;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');applyFilter();}
+function searchCourses(q){coursesSearch=q.toLowerCase();applyFilter();}
+function applyFilter(){
+  let f=coursesFilter==='all'?allCourses:allCourses.filter(c=>c.level===coursesFilter);
+  if(coursesSearch)f=f.filter(c=>c.title.toLowerCase().includes(coursesSearch)||(c.category||'').toLowerCase().includes(coursesSearch));
+  renderCourseCards(f,'all-courses');
+}
+
+// ── COURSE DETAIL ─────────────────────────────
+let currentCourse=null;
+function openCourseDetail(id){
+  currentCourse=allCourses.find(c=>(c.course_id||c._id?.toString())===id);
+  if(!currentCourse)return;
+  showPage('course-detail');
+  const c=currentCourse;
+  document.getElementById('course-detail-content').innerHTML=`
+    <div class="course-detail-header">
+      <div class="flex-between" style="margin-bottom:14px"><div style="font-size:52px">${c.icon||'📚'}</div>${levelBadge(c.level)}</div>
+      <div class="course-detail-title">${c.title}</div>
+      <p class="text-muted" style="font-size:15px;max-width:600px;line-height:1.65;margin-bottom:24px">${c.description||'Master this subject through structured learning and adaptive assessments.'}</p>
+      <div style="display:flex;gap:28px;margin-bottom:28px">
+        <div><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">Duration</div><div style="font-weight:800;font-size:17px">${c.duration_hours} Hours</div></div>
+        <div><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">Category</div><div style="font-weight:800;font-size:17px">${c.category||'General'}</div></div>
+        <div><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">Avg Score</div><div style="font-weight:800;font-size:17px">${c.avg_score>0?c.avg_score+'%':'New'}</div></div>
+        <div><div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px">Assessments</div><div style="font-weight:800;font-size:17px">${c.assessment_count||1}</div></div>
+      </div>
+      <div style="margin-bottom:28px">
+        <h3 style="font-size:16px;font-weight:800;margin-bottom:14px">📖 Study Materials</h3>
+        <div class="material-item"><div class="mat-icon">📄</div><div><div style="font-weight:600;font-size:13.5px">Module 1: Core Concepts & Theory</div><div class="text-muted text-sm">Reading · 45 mins</div></div><button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="openMaterial('read','Core Concepts & Theory','Reading · 45 mins')">Read</button></div>
+        <div class="material-item"><div class="mat-icon">🎥</div><div><div style="font-weight:600;font-size:13.5px">Module 2: Practical Examples</div><div class="text-muted text-sm">Video · 90 mins</div></div><button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="openMaterial('watch','Practical Examples','Video · 90 mins')">Watch</button></div>
+        <div class="material-item"><div class="mat-icon">💻</div><div><div style="font-weight:600;font-size:13.5px">Module 3: Hands-on Practice</div><div class="text-muted text-sm">Interactive · 2 hrs</div></div><button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="openMaterial('practice','Hands-on Practice','Interactive · 2 hrs')">Practice</button></div>
+        <div class="material-item"><div class="mat-icon">📋</div><div><div style="font-weight:600;font-size:13.5px">Module 4: Summary & Cheat Sheet</div><div class="text-muted text-sm">Reference · 15 mins</div></div><button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="openMaterial('read','Summary & Cheat Sheet','Reference · 15 mins')">Read</button></div>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:3px">Ready to test your knowledge?</div>
+          <div class="text-muted text-sm">10 questions · Adaptive scoring · Instant feedback</div>
+        </div>
+        <button class="btn btn-primary" style="margin-left:auto" onclick="goToAssessment('${c.course_id||c._id}')">Start Assessment →</button>
+      </div>
+    </div>`;
+}
+
+function goToAssessment(courseId){
+  if(!loggedInUser){toast('Login Required','Please login to take assessments.','error');openModal('modal-login');return;}
+  showPage('assessment');
+  setTimeout(()=>{const a=allAssessments.find(a=>a.course_id===courseId);if(a)document.getElementById('sel-assessment').value=a.assessment_id;},400);
+}
+
+function openMaterial(type,title,meta){
+  document.getElementById('content-title').textContent=title;document.getElementById('content-meta').textContent=meta;
+  const icon=document.getElementById('content-icon'),body=document.getElementById('content-body');
+  const bodies={
+    read:`<h3 style="font-size:17px;font-weight:700;margin-bottom:12px">Introduction</h3><p style="color:var(--muted);line-height:1.8;margin-bottom:12px">This module covers the foundational concepts you'll need to master <strong>${currentCourse?.title||'this course'}</strong>. Work through the material at your own pace before attempting the assessment.</p><p style="color:var(--muted);line-height:1.8;margin-bottom:12px">Focus on understanding the core principles rather than memorising syntax. The adaptive assessment will test both conceptual understanding and applied knowledge.</p><div style="background:rgba(99,130,255,.08);border-left:3px solid var(--accent);padding:14px 16px;border-radius:0 var(--r) var(--r) 0;margin-top:14px"><strong>💡 Tip:</strong> Take notes as you read — it significantly improves retention and assessment scores.</div>`,
+    watch:`<div style="width:100%;height:280px;background:#000;border-radius:var(--r);display:flex;align-items:center;justify-content:center;margin-bottom:18px;position:relative;cursor:pointer" onclick="this.querySelector('.play-btn').style.transform='scale(1.2)'"><div style="position:absolute;inset:0;background:linear-gradient(45deg,rgba(99,130,255,.12),transparent);border-radius:var(--r)"></div><div class="play-btn" style="width:56px;height:56px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;transition:transform .2s;position:relative;z-index:1;box-shadow:0 0 30px rgba(99,130,255,.5)"><div style="width:0;height:0;border-top:9px solid transparent;border-bottom:9px solid transparent;border-left:15px solid #fff;margin-left:4px"></div></div></div><p style="color:var(--muted);font-size:13.5px">A full instructor-led video walkthrough would appear here, covering real-world examples and live demonstrations.</p>`,
+    practice:`<div style="display:flex;flex-direction:column;gap:10px">${[{t:'Task 1: Environment Setup',d:'Configure your development environment and verify everything works.'},{t:'Task 2: Build a Mini Project',d:'Apply what you learned to build a small working example.'},{t:'Task 3: Code Challenge',d:'Solve a real-world problem using the concepts from this module.'}].map(task=>`<div style="background:var(--card2);padding:16px;border:1px solid var(--border);border-radius:var(--r)"><div style="font-weight:600;margin-bottom:5px;font-size:13.5px">${task.t}</div><p style="color:var(--muted);font-size:12.5px;margin-bottom:10px">${task.d}</p><label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:13px"><input type="checkbox" style="width:auto"> Mark as complete</label></div>`).join('')}</div>`,
+  };
+  const icons={read:'📄',watch:'🎥',practice:'💻'};
+  icon.textContent=icons[type]||'📄';body.innerHTML=bodies[type]||bodies.read;
+  openModal('modal-content');
+}
+
+// ── LEADERBOARD ───────────────────────────────
+async function loadLeaderboard(){
+  const el=document.getElementById('leaderboard-content');
+  try{
+    const d=await apiFetch('/leaderboard');const leaders=d.data||[];
+    if(!leaders.length){el.innerHTML='<div class="empty"><div class="empty-icon">🏆</div><h3>No rankings yet</h3></div>';return;}
+    el.innerHTML=`<table class="lb-table"><thead><tr><th style="text-align:center;width:52px">Rank</th><th>Student</th><th style="text-align:right">XP</th><th style="text-align:right">Streak</th><th style="text-align:right">Avg</th><th style="text-align:right">Level</th></tr></thead><tbody>
+      ${leaders.map((s,i)=>`<tr>
+        <td style="text-align:center"><div class="rank-badge ${i<3?'rank-'+(i+1):''}">${i+1}</div></td>
+        <td><div style="font-weight:700">${s.name}</div><div class="text-muted text-sm">${s.total_assessments} tests taken</div></td>
+        <td style="text-align:right"><span class="font-mono" style="font-weight:800;color:var(--accent)">${s.xp||0}</span></td>
+        <td style="text-align:right"><div class="streak-badge">🔥${s.current_streak||0}</div></td>
+        <td style="text-align:right">${scoreBadge(s.avg_score||0)}</td>
+        <td style="text-align:right">${levelBadge(s.recommended_level||'Basic')}</td>
+      </tr>`).join('')}
+    </tbody></table>`;
+  }catch(e){el.innerHTML=`<div class="alert alert-error">⚠️ ${e.message}</div>`;}
+}
+
+// ── ASSESSMENT ────────────────────────────────
+async function loadAssessmentPage(){
+  updateNavAuth();
+  try{
+    if(!allAssessments.length){const d=await apiFetch('/assessments');allAssessments=d.data||[];}
+    if(loggedInUser)populateSelects();
+    renderAssessmentList();
+  }catch(e){toast('Error',e.message,'error');}
+}
+function populateSelects(){
+  const sa=document.getElementById('sel-assessment');
+  sa.innerHTML='<option value="">— Select Assessment —</option>'+allAssessments.map(a=>`<option value="${a.assessment_id}">${a.course_title} — ${a.title.replace(' — Assessment','')}</option>`).join('');
+}
+function renderAssessmentList(){
+  const el=document.getElementById('assessments-list');
+  el.innerHTML=allAssessments.map(a=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)">
+      <div><div style="font-weight:600;font-size:13px">${a.icon||'📚'} ${a.course_title}</div><div class="text-muted" style="font-size:11px">10 Questions</div></div>
+      ${levelBadge(a.level)}
+    </div>`).join('');
+}
+
+// ── QUIZ ─────────────────────────────────────
+async function startQuiz(event){
+  if(!loggedInUser){toast('Login Required','Please login.','error');return;}
+  const assessmentId=document.getElementById('sel-assessment').value;
+  const alertEl=document.getElementById('submit-alert');alertEl.innerHTML='';
+  if(!assessmentId){alertEl.innerHTML='<div class="alert alert-error">⚠️ Please select an assessment.</div>';return;}
+  currentAssessmentId=assessmentId;
+  const btn=event.target;const orig=btn.innerHTML;btn.innerHTML='<div class="loading-spin" style="width:16px;height:16px;margin:0;border-width:2px"></div>';
+  try{
+    const d=await apiFetch('/questions/'+assessmentId);quizQuestions=d.data||[];
+    if(!quizQuestions.length){alertEl.innerHTML='<div class="alert alert-error">⚠️ No questions found.</div>';btn.innerHTML=orig;return;}
+    quizAnswers={};qIdx=0;timeLeft=600;clearInterval(timerInterval);updateTimer();
+    timerInterval=setInterval(()=>{timeLeft--;updateTimer();if(timeLeft<=0){clearInterval(timerInterval);toast('Time up!','Submitting…','warn');submitQuiz();}},1000);
+    document.getElementById('quiz-step-1').classList.remove('active');
+    document.getElementById('quiz-step-2').classList.add('active');
+    const name=document.getElementById('sel-assessment').options[document.getElementById('sel-assessment').selectedIndex].text;
+    document.getElementById('quiz-badge').textContent=name.split(' — ')[0];
+    renderQuestion();btn.innerHTML=orig;
+  }catch(e){alertEl.innerHTML=`<div class="alert alert-error">⚠️ ${e.message}</div>`;btn.innerHTML=orig;}
+}
+
+function updateTimer(){
+  const el=document.getElementById('quiz-timer');
+  const m=Math.floor(timeLeft/60).toString().padStart(2,'0');
+  const s=(timeLeft%60).toString().padStart(2,'0');
+  el.textContent=`⏱ ${m}:${s}`;el.classList.toggle('safe',timeLeft>60);
+}
+
+function renderQuestion(){
+  const q=quizQuestions[qIdx];
+  const prog=((qIdx+1)/quizQuestions.length*100).toFixed(0);
+  document.getElementById('quiz-progress').textContent=`Q ${qIdx+1} / ${quizQuestions.length}`;
+  document.getElementById('quiz-prog-fill').style.width=prog+'%';
+  document.getElementById('quiz-question').textContent=q.question_text;
+  const saved=quizAnswers[q.question_id];
+  document.getElementById('quiz-options').innerHTML=['A','B','C','D'].map(opt=>`
+    <div class="quiz-option ${saved===opt?'selected':''}" onclick="selectOpt('${opt}')">
+      <div class="opt-label">${opt}</div>
+      <div>${q['option_'+opt.toLowerCase()]}</div>
+    </div>`).join('');
+  document.getElementById('btn-prev').style.visibility=qIdx>0?'visible':'hidden';
+  document.getElementById('btn-next').textContent=qIdx===quizQuestions.length-1?'Submit Quiz ✓':'Next →';
+}
+
+function selectOpt(opt){quizAnswers[quizQuestions[qIdx].question_id]=opt;renderQuestion();}
+function prevQuestion(){if(qIdx>0){qIdx--;renderQuestion();}}
+async function nextQuestion(){
+  if(!quizAnswers[quizQuestions[qIdx].question_id]){toast('Required','Please select an answer.','error');return;}
+  if(qIdx<quizQuestions.length-1){qIdx++;renderQuestion();}else await submitQuiz();
+}
+
+async function submitQuiz(){
+  clearInterval(timerInterval);
+  let correct=0;const reviewHTML=[];
+  quizQuestions.forEach((q,i)=>{
+    const ua=quizAnswers[q.question_id];const ok=ua===q.correct_opt;if(ok)correct++;
+    const uaTxt=q[`option_${ua?.toLowerCase()}`]||'Skipped';const caTxt=q[`option_${q.correct_opt.toLowerCase()}`];
+    reviewHTML.push(`<div class="review-item"><div class="review-q">${i+1}. ${q.question_text}</div>
+      <div class="${ok?'review-correct':'review-wrong'}">${ok?'✅':'❌'} Your answer: ${uaTxt}</div>
+      ${!ok?`<div class="review-hint">✔ Correct: ${caTxt}</div>`:''}</div>`);
+  });
+  const score=Math.round((correct/quizQuestions.length)*100);
+  const btn=document.getElementById('btn-next');btn.disabled=true;btn.innerHTML='Submitting…';
+  try{
+    const d=await apiPost('/results',{student_id:loggedInUser.student_id,assessment_id:currentAssessmentId,score});
+    document.getElementById('quiz-step-2').classList.remove('active');
+    document.getElementById('quiz-step-3').classList.add('active');
+    const s=d.data.student;
+    const grade=score>=90?'🏆 Excellent!':score>=75?'🎯 Great job!':score>=50?'👍 Good effort!':'📚 Keep practising!';
+    document.getElementById('result-content').innerHTML=`
+      <div class="score-circle-wrap">
+        <div class="score-circle" style="--p:${score}"><span>${score}</span></div>
+        <div style="font-size:18px;font-weight:800">${grade}</div>
+        <div class="text-muted text-sm mt-3">${correct} of ${quizQuestions.length} correct</div>
+      </div>
+      <div class="grid-3 mt-4" style="margin-bottom:16px">
+        <div class="kpi"><div class="kpi-val">${score}%</div><div class="kpi-key">Score</div></div>
+        <div class="kpi"><div class="kpi-val">${s.avg_score}%</div><div class="kpi-key">New Avg</div></div>
+        <div class="kpi"><div class="kpi-val">+${score}</div><div class="kpi-key">XP Earned</div></div>
+      </div>
+      <div class="alert alert-info">🎯 Recommended Level updated to <strong>${d.data.new_level}</strong></div>`;
+    document.getElementById('quiz-review').innerHTML=reviewHTML.join('');
+    if(loggedInUser){loggedInUser.xp=(loggedInUser.xp||0)+score;loggedInUser.avg_score=s.avg_score;updateNavAuth();}
+    btn.disabled=false;btn.innerHTML='Submit Quiz ✓';
+  }catch(e){toast('Error',e.message,'error');btn.disabled=false;btn.innerHTML='Submit Quiz ✓';}
+}
+
+function resetQuiz(){clearInterval(timerInterval);document.getElementById('quiz-step-3').classList.remove('active');document.getElementById('quiz-step-1').classList.add('active');document.getElementById('sel-assessment').value='';}
+
+// ── DASHBOARD ─────────────────────────────────
+async function loadDashboard(){
+  updateNavAuth();
+  if(loggedInUser)loadStudentProfile(loggedInUser.student_id);
+}
+
+async function loadStudentProfile(id){
+  const el=document.getElementById('student-profile');
+  el.innerHTML='<div class="loading"><div class="loading-spin"></div></div>';
+  try{
+    const [pD,rD]=await Promise.all([apiFetch('/students/'+id),apiFetch('/recommendations/'+id)]);
+    const s=pD.data;const rec=rD.data;
+    el.innerHTML=`
+      <div class="profile-card">
+        <div class="profile-header">
+          <div class="avatar-lg">${s.name[0]}</div>
+          <div><div style="font-size:21px;font-weight:800;letter-spacing:-.4px">${s.name}</div><div class="text-muted text-sm">${s.email}</div></div>
+          <div style="margin-left:auto">${levelBadge(s.recommended_level||'Basic')}</div>
+        </div>
+        <div class="xp-bar-wrap">
+          <span style="font-size:18px">⚡</span>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px"><span>XP Progress</span><span>${s.xp||0} XP · 🔥 ${s.current_streak||0} day streak</span></div>
+            <div class="progress-track"><div class="xp-fill" style="width:${Math.min(((s.xp||0)%1000)/10,100)}%"></div></div>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-val">${s.avg_score??0}%</div><div class="kpi-key">Avg Score</div></div>
+          <div class="kpi"><div class="kpi-val">${s.total_assessments}</div><div class="kpi-key">Tests Taken</div></div>
+          <div class="kpi"><div class="kpi-val">${s.best_score??'—'}</div><div class="kpi-key">Best Score</div></div>
+        </div>
+        <div class="progress-row">
+          <div class="progress-label"><span>Overall Performance</span><span>${s.avg_score??0}%</span></div>
+          <div class="progress-track"><div class="progress-fill ${pColor(s.avg_score??0)}" style="width:${s.avg_score??0}%"></div></div>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <h2 style="font-size:17px;font-weight:800;margin-bottom:14px">🎯 Recommended for You</h2>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r)">
+          <div style="background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:5px 14px;border-radius:100px;font-size:12.5px;font-weight:800">${rec.level}</div>
+          <div><div style="font-weight:600;font-size:13px">Your Recommended Level</div><div class="text-muted text-sm">Based on avg score of ${Math.round(rec.avg_score??0)}%</div></div>
+        </div>
+        ${rec.courses.length?`<div class="courses-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${rec.courses.map(c=>`
+          <div class="course-card" onclick="openCourseDetail('${c.course_id||c._id}')">
+            <div class="course-icon-wrap">${c.icon}</div>
+            <div style="margin-bottom:7px">${levelBadge(c.level)}</div>
+            <div class="course-title" style="font-size:14px">${c.title}</div>
+            <div class="course-hours mt-3">⏱ ${c.duration_hours}h</div>
+          </div>`).join('')}</div>`:'<div class="empty" style="padding:24px"><div class="empty-icon">🏆</div><h3>All courses completed!</h3></div>'}
+      </div>
+
+      <div class="profile-card">
+        <h2 style="font-size:17px;font-weight:800;margin-bottom:14px">📊 Assessment History</h2>
+        ${s.results.length?`<table class="results-table">
+          <thead><tr><th>Course</th><th>Score</th><th>Level</th><th>Date</th></tr></thead>
+          <tbody>${s.results.map(r=>`<tr>
+            <td><div style="font-weight:600;font-size:13px">${r.icon||''} ${r.course_title}</div><div class="text-muted" style="font-size:11px">${r.assessment_title}</div></td>
+            <td>${scoreBadge(r.score)}</td>
+            <td>${levelBadge(r.level||'Basic')}</td>
+            <td class="text-muted text-sm">${new Date(r.attempted_at).toLocaleDateString()}</td>
+          </tr>`).join('')}</tbody>
+        </table>`:'<div class="empty" style="padding:24px"><div class="empty-icon">📝</div><h3>No assessments yet</h3></div>'}
+      </div>`;
+  }catch(e){el.innerHTML=`<div class="alert alert-error">⚠️ ${e.message}</div>`;}
+}
+
+// ── AUTH ──────────────────────────────────────
+async function registerStudent(){
+  const name=document.getElementById('reg-name').value.trim();
+  const email=document.getElementById('reg-email').value.trim();
+  const pass=document.getElementById('reg-password').value.trim();
+  const al=document.getElementById('register-alert');
+  if(!name||!email||!pass){al.innerHTML='<div class="alert alert-error">⚠️ All fields required.</div>';return;}
+  if(pass.length<6){al.innerHTML='<div class="alert alert-error">⚠️ Password must be at least 6 characters.</div>';return;}
+  try{
+    const d=await apiPost('/students',{name,email,password:pass});
+    toast('Welcome! 🎉',`Account created for ${d.data.name}.`,'success');
+    closeModal('modal-register');['reg-name','reg-email','reg-password'].forEach(i=>document.getElementById(i).value='');al.innerHTML='';
+    loggedInUser=d.data;updateNavAuth();showPage('dashboard');
+  }catch(e){al.innerHTML=`<div class="alert alert-error">⚠️ ${e.message}</div>`;}
+}
+
+async function loginStudent(){
+  const email=document.getElementById('log-email').value.trim();
+  const pass=document.getElementById('log-password').value.trim();
+  const al=document.getElementById('login-alert');
+  if(!email||!pass){al.innerHTML='<div class="alert alert-error">⚠️ Email and password required.</div>';return;}
+  try{
+    const d=await apiPost('/login',{email,password:pass});
+    toast('Welcome back! 👋',`Good to see you, ${d.data.name}.`,'success');
+    closeModal('modal-login');['log-email','log-password'].forEach(i=>document.getElementById(i).value='');al.innerHTML='';
+    loggedInUser=d.data;loggedInAdmin=null;updateNavAuth();showPage('dashboard');
+  }catch(e){al.innerHTML=`<div class="alert alert-error">⚠️ ${e.message}</div>`;}
+}
+
+async function loginAdmin(){
+  const email=document.getElementById('adm-email').value.trim();
+  const pass=document.getElementById('adm-password').value.trim();
+  const al=document.getElementById('admin-login-alert');
+  if(!email||!pass){al.innerHTML='<div class="alert alert-error">⚠️ Email and password required.</div>';return;}
+  try{
+    const d=await apiPost('/admin/login',{email,password:pass});
+    toast('Admin Access Granted 👑',`Welcome, ${d.data.name}.`,'success');
+    closeModal('modal-admin-login');['adm-email','adm-password'].forEach(i=>document.getElementById(i).value='');al.innerHTML='';
+    loggedInAdmin=d.data;loggedInUser=null;updateNavAuth();
+    document.getElementById('admin-welcome-msg').textContent=`Welcome back, ${d.data.name}`;
+    showPage('admin-dashboard');
+  }catch(e){al.innerHTML=`<div class="alert alert-error">⚠️ ${e.message}</div>`;}
+}
+
+// ── ADMIN DASHBOARD ───────────────────────────
+async function loadAdminDashboard(){
+  try{
+    const d=await apiFetch('/progress');const data=d.data;
+    const dist=data.distribution||{Basic:0,Intermediate:0,Advanced:0};
+    const total=Object.values(dist).reduce((a,b)=>a+b,0);
+    document.getElementById('admin-dash-stats').innerHTML=`
+      <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-num">${data.students.length}</div><div class="stat-label">Total Students</div></div>
+      <div class="stat-card"><div class="stat-icon">📝</div><div class="stat-num">${data.students.reduce((s,st)=>s+(st.total_assessments||0),0)}</div><div class="stat-label">Tests Completed</div></div>
+      <div class="stat-card"><div class="stat-icon">⚠️</div><div class="stat-num" style="-webkit-text-fill-color:var(--danger)">${data.weak_students.length}</div><div class="stat-label">Need Attention</div></div>
+      <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-num">${data.students.length?Math.round(data.students.reduce((s,st)=>s+(st.avg_score||0),0)/data.students.length):0}%</div><div class="stat-label">Avg Score</div></div>`;
+    const pct=v=>total?Math.round((v/total)*100):0;
+    document.getElementById('admin-dist-bars').innerHTML=`
+      ${[['🟢 Basic',dist.Basic,'green'],['🟡 Intermediate',dist.Intermediate,'warn'],['🟣 Advanced',dist.Advanced,'']].map(([label,val,cls])=>`
+        <div class="progress-row">
+          <div class="progress-label"><span>${label} (${val})</span><span>${pct(val)}%</span></div>
+          <div class="progress-track"><div class="progress-fill ${cls}" style="width:${pct(val)}%"></div></div>
+        </div>`).join('')}`;
+    document.getElementById('admin-weak-list').innerHTML=data.weak_students.length?
+      data.weak_students.slice(0,5).map(s=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)"><div class="avatar-lg" style="width:34px;height:34px;font-size:14px;border-radius:8px">${s.name[0]}</div><div><div style="font-weight:600;font-size:13px">${s.name}</div><div class="text-muted text-sm">Avg: ${s.avg_score}%</div></div>${scoreBadge(s.avg_score)}</div>`).join(''):
+      '<div class="empty" style="padding:24px"><div class="empty-icon">🎉</div><h3>All students performing well!</h3></div>';
+    document.getElementById('admin-top-courses').innerHTML=`<table class="data-table"><thead><tr><th>Course</th><th>Level</th><th>Attempts</th><th>Avg Score</th></tr></thead><tbody>
+      ${data.courses.slice(0,8).map(c=>`<tr><td><strong>${c.icon||'📚'} ${c.title}</strong></td><td>${levelBadge(c.level)}</td><td>${c.attempts}</td><td>${scoreBadge(c.avg_score||0)}</td></tr>`).join('')}
+    </tbody></table>`;
+  }catch(e){toast('Error',e.message,'error');}
+}
+
+// ── ADMIN STUDENTS ────────────────────────────
+async function loadAdminStudents(){
+  try{
+    const d=await apiFetch('/students');adminStudentsCache=d.data||[];
+    document.getElementById('admin-students-count').textContent=`${adminStudentsCache.length} students`;
+    renderAdminStudentsTable(adminStudentsCache);
+  }catch(e){toast('Error',e.message,'error');}
+}
+function filterAdminStudents(q){
+  const filtered=adminStudentsCache.filter(s=>s.name.toLowerCase().includes(q.toLowerCase())||s.email.toLowerCase().includes(q.toLowerCase()));
+  renderAdminStudentsTable(filtered);
+}
+function renderAdminStudentsTable(students){
+  const el=document.getElementById('admin-students-table');
+  if(!students.length){el.innerHTML='<div class="empty"><div class="empty-icon">👥</div><h3>No students found</h3></div>';return;}
+  el.innerHTML=`<table class="data-table"><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Tests</th><th>Avg</th><th>Best</th><th>XP</th><th>Level</th><th>Action</th></tr></thead><tbody>
+    ${students.map((s,i)=>`<tr>
+      <td class="text-muted">${i+1}</td>
+      <td><strong>${s.name}</strong></td>
+      <td class="text-muted text-sm">${s.email}</td>
+      <td>${s.total_assessments}</td>
+      <td>${scoreBadge(s.avg_score||0)}</td>
+      <td class="font-mono">${s.best_score??'—'}</td>
+      <td class="text-accent font-mono">${s.xp||0}</td>
+      <td>${levelBadge(s.recommended_level||'Basic')}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.student_id}','${s.name}')">Delete</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+async function deleteStudent(id,name){
+  if(!confirm(`Delete student "${name}"? This will also remove all their results.`))return;
+  try{
+    await apiDelete('/admin/students/'+id);
+    toast('Deleted',`${name} has been removed.`,'success');
+    loadAdminStudents();
+  }catch(e){toast('Error',e.message,'error');}
+}
+
+// ── ADMIN COURSES ─────────────────────────────
+async function loadAdminCourses(){
+  try{
+    const d=await apiFetch('/courses');adminCoursesCache=d.data||[];
+    document.getElementById('admin-courses-table').innerHTML=`
+      <table class="data-table"><thead><tr><th>Course</th><th>Category</th><th>Level</th><th>Hours</th><th>Avg Score</th><th>Action</th></tr></thead><tbody>
+        ${adminCoursesCache.map(c=>`<tr>
+          <td><strong>${c.icon||'📚'} ${c.title}</strong></td>
+          <td class="text-muted text-sm">${c.category||'—'}</td>
+          <td>${levelBadge(c.level)}</td>
+          <td>${c.duration_hours}h</td>
+          <td>${scoreBadge(c.avg_score||0)}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteCourse('${c.course_id}','${c.title.replace(/'/g,"\\'")}')">Delete</button></td>
+        </tr>`).join('')}
+      </tbody></table>`;
+  }catch(e){toast('Error',e.message,'error');}
+}
+
+async function addCourse(){
+  const title=document.getElementById('new-course-title').value.trim();
+  const description=document.getElementById('new-course-desc').value.trim();
+  const category=document.getElementById('new-course-cat').value.trim();
+  const level=document.getElementById('new-course-level').value;
+  const duration_hours=parseInt(document.getElementById('new-course-hours').value)||2;
+  const icon=document.getElementById('new-course-icon').value.trim()||'📚';
+  const al=document.getElementById('add-course-alert');
+  if(!title){al.innerHTML='<div class="alert alert-error">⚠️ Title is required.</div>';return;}
+  try{
+    await apiPost('/admin/courses',{title,description,category,level,duration_hours,icon});
+    toast('Course Added!',`"${title}" created successfully.`,'success');
+    closeModal('modal-add-course');
+    ['new-course-title','new-course-desc','new-course-cat','new-course-hours','new-course-icon'].forEach(i=>document.getElementById(i).value='');al.innerHTML='';
+    allCourses=[];loadAdminCourses();
+  }catch(e){al.innerHTML=`<div class="alert alert-error">⚠️ ${e.message}</div>`;}
+}
+
+async function deleteCourse(id,title){
+  if(!confirm(`Delete course "${title}"? This will also delete all its questions and student results.`))return;
+  try{
+    await apiDelete('/admin/courses/'+id);
+    toast('Deleted',`"${title}" removed.`,'success');
+    allCourses=[];loadAdminCourses();
+  }catch(e){toast('Error',e.message,'error');}
+}
+
+// ── ADMIN QUESTIONS ───────────────────────────
+async function loadAdminQuestions(assessmentId=''){
+  const el=document.getElementById('admin-questions-table');
+  el.innerHTML='<div class="loading"><div class="loading-spin"></div></div>';
+  try{
+    // Populate filter select
+    if(!allAssessments.length){const d=await apiFetch('/assessments');allAssessments=d.data||[];}
+    const fsel=document.getElementById('filter-assessment-sel');
+    const qsel=document.getElementById('new-q-assessment');
+    const opts='<option value="">— All Assessments —</option>'+allAssessments.map(a=>`<option value="${a.assessment_id}">${a.course_title} — ${a.title.replace(' — Assessment','')}</option>`).join('');
+    fsel.innerHTML=opts;qsel.innerHTML=opts.replace('All Assessments','Select Assessment');
+    if(assessmentId){fsel.value=assessmentId;const d=await apiFetch('/questions/'+assessmentId);renderQuestionsTable(d.data||[]);}
+    else el.innerHTML='<div class="empty"><div class="empty-icon">❓</div><h3>Select an assessment to view questions</h3></div>';
+  }catch(e){el.innerHTML=`<div class="alert alert-error">⚠️ ${e.message}</div>`;}
+}
+
+function renderQuestionsTable(questions){
+  const el=document.getElementById('admin-questions-table');
+  if(!questions.length){el.innerHTML='<div class="empty"><div class="empty-icon">❓</div><h3>No questions yet for this assessment</h3></div>';return;}
+  el.innerHTML=`<table class="data-table"><thead><tr><th>#</th><th>Question</th><th>Options</th><th>Answer</th><th>Action</th></tr></thead><tbody>
+    ${questions.map((q,i)=>`<tr>
+      <td class="text-muted">${i+1}</td>
+      <td style="max-width:300px">${q.question_text}</td>
+      <td class="text-muted text-sm">A: ${q.option_a}<br>B: ${q.option_b}<br>C: ${q.option_c}<br>D: ${q.option_d}</td>
+      <td><span class="badge badge-basic">${q.correct_opt}</span></td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteQuestion('${q.question_id}')">Delete</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+async function addQuestion(){
+  const assessment_id=document.getElementById('new-q-assessment').value;
+  const question_text=document.getElementById('new-q-text').value.trim();
+  const option_a=document.getElementById('new-q-a').value.trim();
+  const option_b=document.getElementById('new-q-b').value.trim();
+  const option_c=document.getElementById('new-q-c').value.trim();
+  const option_d=document.getElementById('new-q-d').value.trim();
+  const correct_opt=document.getElementById('new-q-correct').value;
+  const al=document.getElementById('add-question-alert');
+  if(!assessment_id||!question_text||!option_a||!option_b||!option_c||!option_d){al.innerHTML='<div class="alert alert-error">⚠️ All fields required.</div>';return;}
+  try{
+    await apiPost('/admin/questions',{assessment_id,question_text,option_a,option_b,option_c,option_d,correct_opt});
+    toast('Question Added!','New question saved successfully.','success');
+    closeModal('modal-add-question');
+    ['new-q-text','new-q-a','new-q-b','new-q-c','new-q-d'].forEach(i=>document.getElementById(i).value='');al.innerHTML='';
+    const fsel=document.getElementById('filter-assessment-sel');
+    if(fsel.value)loadAdminQuestions(fsel.value);
+  }catch(e){al.innerHTML=`<div class="alert alert-error">⚠️ ${e.message}</div>`;}
+}
+
+async function deleteQuestion(id){
+  if(!confirm('Delete this question?'))return;
+  try{
+    await apiDelete('/admin/questions/'+id);
+    toast('Deleted','Question removed.','success');
+    const fsel=document.getElementById('filter-assessment-sel');
+    if(fsel.value)loadAdminQuestions(fsel.value);
+  }catch(e){toast('Error',e.message,'error');}
+}
+
+// ── ADMIN ANALYTICS ───────────────────────────
+async function loadAdminAnalytics(){
+  const el=document.getElementById('admin-analytics-content');
+  try{
+    const d=await apiFetch('/progress');const data=d.data;
+    const students=data.students||[];const courses=data.courses||[];
+    const dist=data.distribution||{Basic:0,Intermediate:0,Advanced:0};
+    const total=Object.values(dist).reduce((a,b)=>a+b,0);
+    const pct=v=>total?Math.round((v/total)*100):0;
+    el.innerHTML=`
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="form-card">
+          <h3 style="font-weight:700;margin-bottom:14px">📊 Score Distribution</h3>
+          ${[['90–100 (Excellent)',students.filter(s=>s.avg_score>=90).length,'green'],['75–89 (Good)',students.filter(s=>s.avg_score>=75&&s.avg_score<90).length,''],['40–74 (Average)',students.filter(s=>s.avg_score>=40&&s.avg_score<75).length,'warn'],['0–39 (Needs Help)',students.filter(s=>s.avg_score<40&&s.total_assessments>0).length,'red']].map(([label,count,cls])=>`
+            <div class="progress-row"><div class="progress-label"><span>${label}</span><span>${count} students</span></div>
+            <div class="progress-track"><div class="progress-fill ${cls}" style="width:${students.length?Math.round(count/students.length*100):0}%"></div></div></div>`).join('')}
+        </div>
+        <div class="form-card">
+          <h3 style="font-weight:700;margin-bottom:14px">🎯 Level Distribution</h3>
+          ${[['🟢 Basic',dist.Basic,'green'],['🟡 Intermediate',dist.Intermediate,'warn'],['🟣 Advanced',dist.Advanced,'']].map(([label,val,cls])=>`
+            <div class="progress-row"><div class="progress-label"><span>${label}</span><span>${val} (${pct(val)}%)</span></div>
+            <div class="progress-track"><div class="progress-fill ${cls}" style="width:${pct(val)}%"></div></div></div>`).join('')}
+          <div class="alert alert-info mt-4">Total students with a level: ${total}</div>
+        </div>
+      </div>
+      <div class="form-card" style="margin-bottom:20px">
+        <h3 style="font-weight:700;margin-bottom:14px">📚 Course Performance</h3>
+        <table class="data-table"><thead><tr><th>Course</th><th>Level</th><th>Attempts</th><th>Avg Score</th><th>Performance</th></tr></thead><tbody>
+          ${courses.map(c=>`<tr>
+            <td><strong>${c.icon||'📚'} ${c.title}</strong></td>
+            <td>${levelBadge(c.level)}</td>
+            <td>${c.attempts}</td>
+            <td>${scoreBadge(c.avg_score||0)}</td>
+            <td style="min-width:140px"><div class="progress-track"><div class="progress-fill ${pColor(c.avg_score||0)}" style="width:${c.avg_score||0}%"></div></div></td>
+          </tr>`).join('')}
+        </tbody></table>
+      </div>
+      <div class="form-card">
+        <h3 style="font-weight:700;margin-bottom:14px">⚠️ Students Needing Attention (Avg < 40%)</h3>
+        ${data.weak_students.length?`<table class="data-table"><thead><tr><th>Name</th><th>Email</th><th>Avg Score</th><th>Tests</th><th>Status</th></tr></thead><tbody>
+          ${data.weak_students.map(s=>`<tr><td><strong>${s.name}</strong></td><td class="text-muted text-sm">${s.email}</td><td>${scoreBadge(s.avg_score)}</td><td>${s.total_assessments}</td><td><span class="badge badge-advanced" style="background:rgba(248,113,113,.1);color:var(--danger);border-color:rgba(248,113,113,.2)">Needs Support</span></td></tr>`).join('')}
+        </tbody></table>`:'<div class="empty" style="padding:24px"><div class="empty-icon">🎉</div><h3>No struggling students!</h3></div>'}
+      </div>`;
+  }catch(e){el.innerHTML=`<div class="alert alert-error">⚠️ ${e.message}</div>`;}
+}
+
+// ── INIT ──────────────────────────────────────
+updateNavAuth();
+loadHome();
+</script>
+</body>
+</html>
